@@ -819,3 +819,109 @@ body.modal-open { overflow: hidden; }
   .booking-modal-dialog { height: 100vh; height: 100dvh; max-height: none; border-radius: 0; }
 }
 body.menu-open .cookie-banner { display: none; }
+
+/* ═════════════════════════════════════════════
+   OPTIMIZACIÓN MÓVIL (solo pantallas pequeñas; el escritorio no cambia)
+   ═════════════════════════════════════════════ */
+.m-cta { display: none; }
+
+@media (max-width: 960px) {
+  /* Nada puede provocar scroll horizontal */
+  html, body { overflow-x: clip; }
+  .ig-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 760px) {
+  /* Barra fija de reserva */
+  .m-cta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: fixed;
+    left: 12px; right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 90;
+    padding: 7px;
+    border-radius: 999px;
+    background: rgba(19,17,16,0.88);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid var(--rule-gold);
+    box-shadow: 0 16px 44px rgba(0,0,0,0.55);
+    transform: translateY(calc(100% + 28px));
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.45s var(--ease-out), opacity 0.3s ease, visibility 0s linear 0.45s;
+  }
+  .m-cta.is-on { transform: none; opacity: 1; visibility: visible; transition: transform 0.45s var(--ease-out), opacity 0.3s ease; }
+  .m-cta .btn { flex: 1; min-height: 48px; padding: 0 18px; font-size: 15px; font-weight: 600; }
+  .m-cta-icon {
+    width: 48px; height: 48px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    border: 1px solid rgba(237,231,221,0.26);
+    color: var(--bone);
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .m-cta-icon:active { border-color: var(--gold); color: var(--gold-2); }
+  .m-cta-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+  body.menu-open .m-cta, body.modal-open .m-cta { opacity: 0; visibility: hidden; }
+  /* Hueco al final para que la barra no tape el pie */
+  .footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 600px) {
+  /* Ritmo vertical más compacto */
+  .sec { padding: 72px 0; }
+  .sec-head { margin-bottom: 36px; gap: 24px; }
+  .page-head { padding: 44px 0 40px; }
+  .page-hero { padding: 72px 0 56px; }
+  .group { padding: 44px 0; gap: 24px; }
+  .feature-grid { gap: 36px; }
+
+  /* Portada: titular grande, con los mismos saltos de línea que en ordenador */
+  .only-m { display: none; }
+  .only-d { display: inline; }
+  .hero-full .hero-title { font-size: min(12.4vw, 60px); }
+  .hero-full-content { gap: 24px; }
+  .hero-full { padding-top: calc(clamp(24px, 5vh, 56px) + 44px); }
+  .hero-facts { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 28px; }
+  .hero-facts a { display: inline-flex; align-items: center; min-height: 40px; }
+  .hero-facts a:first-child { grid-column: 1 / -1; }
+
+  /* Titulares que no se salgan */
+  .d-xl { font-size: min(12vw, 64px); }
+  .d-xl, .d-l { overflow-wrap: break-word; }
+  .tag { font-size: 12px; }
+
+  /* Instagram: usuario en minúsculas para que quepa y rejilla de 3 */
+  .ig-handle { text-transform: none; font-size: clamp(30px, 9.2vw, 44px); letter-spacing: -0.02em; }
+  .ig-grid { gap: 6px; }
+  .ig-tile { border-radius: 12px; }
+
+  /* Botones a todo el ancho, como el resto de la web en móvil */
+  main .btn { width: 100%; }
+
+  /* Zonas de toque más cómodas sin cambiar el aspecto */
+  .link-arrow { position: relative; }
+  .link-arrow::before { content: ''; position: absolute; inset: -10px -6px; }
+  .visit-item dd a { position: relative; }
+  .visit-item dd a::before { content: ''; position: absolute; inset: -12px -8px; }
+
+  /* Pie más corto: Contacto y Páginas en dos columnas */
+  .footer { padding-top: 56px; }
+  .footer-top { grid-template-columns: 1fr 1fr; gap: 36px 24px; padding-bottom: 40px; }
+  .footer-top > div:nth-child(-n+2) { grid-column: 1 / -1; }
+  .footer-logo svg { height: 72px; }
+  .footer-claim { margin-top: 16px; font-size: 19px; }
+  .footer-top ul { gap: 0; }
+  .footer-top ul a, .footer-top p a { display: inline-block; padding: 10px 0; }
+  .footer-bottom ul a { display: inline-block; padding: 11px 0; }
+
+  /* Aviso de cookies más compacto */
+  .cookie-banner { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); padding: 16px; }
+  .cookie-banner p { font-size: 12.5px; }
+
+  /* Landing /cita: enlaces legales más fáciles de pulsar */
+  .cita-foot a { display: inline-block; padding: 10px 2px; }
+}

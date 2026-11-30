@@ -216,3 +216,33 @@
     })
     .catch(function () { /* si falla, se quedan las fotos del local */ });
 })();
+
+/* ─── Barra fija de reserva en móvil ───
+   Aparece cuando el botón principal de la página deja de verse y se esconde
+   mientras se muestra el aviso de cookies. */
+(function () {
+  var bar = document.getElementById('m-cta');
+  if (!bar) return;
+  var hero = document.querySelector('.hero-actions, .page-head, .page-hero');
+  var cookie = document.getElementById('cookie-banner');
+  var pastHero = !hero;
+
+  function update() {
+    var cookieOn = cookie && !cookie.hidden;
+    var on = pastHero && !cookieOn;
+    bar.classList.toggle('is-on', on);
+    bar.setAttribute('aria-hidden', on ? 'false' : 'true');
+    if ('inert' in bar) bar.inert = !on;
+  }
+
+  if ('IntersectionObserver' in window) {
+    if (hero) new IntersectionObserver(function (en) {
+      pastHero = !en[0].isIntersecting && en[0].boundingClientRect.top < 0;
+      update();
+    }).observe(hero);
+  } else {
+    pastHero = true;
+  }
+  if (cookie) new MutationObserver(update).observe(cookie, { attributes: true, attributeFilter: ['hidden'] });
+  update();
+})();
