@@ -129,6 +129,7 @@ function noirLoadPixel() {
     </ul>
     <div class="cita-cta">
       <a class="btn btn-gold" id="cta-booksy" href="https://booksy.com/es-es/instant-experiences/widget/174546" rel="noopener">Reservar mi cita</a>
+      <a class="btn btn-line" id="cta-whatsapp" href="https://wa.me/34619778120?text=Hola%2C%20quiero%20pedir%20cita%20en%20Noir" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>Pedir cita por WhatsApp</a>
       <p class="cita-note">Confirmación al momento. Cancela o cambia tu cita cuando quieras.</p>
     </div>
   </main>
@@ -147,6 +148,22 @@ function noirLoadPixel() {
   <div class="cookie-actions">
     <button type="button" class="cookie-btn" data-cookie-reject>Rechazar</button>
     <button type="button" class="cookie-btn cookie-btn-primary" data-cookie-accept>Aceptar</button>
+  </div>
+</div>
+
+<div id="booking-modal" class="booking-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="booking-modal-title">
+  <div class="booking-modal-backdrop" data-booking-close></div>
+  <div class="booking-modal-dialog">
+    <div class="booking-modal-header">
+      <h2 id="booking-modal-title" class="booking-modal-title">Reservar cita · Noir Pozuelo</h2>
+      <button type="button" class="booking-modal-close" aria-label="Cerrar" data-booking-close>
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="booking-modal-body">
+      <div class="booking-modal-loader">Cargando…</div>
+      <iframe id="booking-iframe" src="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Reservar cita"></iframe>
+    </div>
   </div>
 </div>
 
@@ -171,14 +188,50 @@ function noirLoadPixel() {
     });
   }
 
-  // ─── CTA: evento al pixel y salto a Booksy en la misma pestaña
+  // ─── CTA Booksy: abre la reserva en un pop-up dentro de la landing (como en la web principal)
   var booksy = document.getElementById('cta-booksy');
-  if (booksy) {
+  var modal = document.getElementById('booking-modal');
+  var iframe = document.getElementById('booking-iframe');
+  var lastFocus = null;
+
+  function openBooking() {
+    lastFocus = document.activeElement;
+    modal.classList.remove('loaded');
+    iframe.src = booksy.href;
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+    var close = modal.querySelector('.booking-modal-close');
+    if (close) close.focus({ preventScroll: true });
+  }
+  function closeBooking() {
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
+    setTimeout(function () { iframe.src = ''; modal.classList.remove('loaded'); }, 250);
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  if (booksy && modal && iframe) {
+    iframe.addEventListener('load', function () { if (iframe.src) modal.classList.add('loaded'); });
     booksy.addEventListener('click', function (e) {
       e.preventDefault();
-      var url = booksy.href;
       if (window.fbq) fbq('track', 'Schedule', { content_name: 'booksy-cita' });
-      setTimeout(function () { window.location.href = url; }, 250);
+      openBooking();
+    });
+    modal.addEventListener('click', function (e) {
+      if (e.target.closest('[data-booking-close]')) { e.preventDefault(); closeBooking(); }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal.classList.contains('active')) closeBooking();
+    });
+  }
+
+  // ─── CTA WhatsApp: evento al pixel (el enlace abre WhatsApp con el mensaje ya escrito)
+  var wa = document.getElementById('cta-whatsapp');
+  if (wa) {
+    wa.addEventListener('click', function () {
+      if (window.fbq) fbq('track', 'Contact', { content_name: 'whatsapp-cita' });
     });
   }
 })();
