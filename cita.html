@@ -228,10 +228,14 @@ function noirLoadPixel() {
   }
 
   // ─── CTA WhatsApp: evento al pixel (el enlace abre WhatsApp con el mensaje ya escrito)
+  // Schedule = mismo evento que Booksy, para optimizar los anuncios a reservas por cualquiera de las dos vías
   var wa = document.getElementById('cta-whatsapp');
   if (wa) {
     wa.addEventListener('click', function () {
-      if (window.fbq) fbq('track', 'Contact', { content_name: 'whatsapp-cita' });
+      if (window.fbq) {
+        fbq('track', 'Schedule', { content_name: 'whatsapp-cita' });
+        fbq('track', 'Contact', { content_name: 'whatsapp-cita' });
+      }
     });
   }
 })();
